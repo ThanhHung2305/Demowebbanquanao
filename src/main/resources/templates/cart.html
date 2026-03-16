@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ hàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/cart.css}">
+</head>
+<body>
+
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/header :: siteNav"></div>
+
+<main class="container">
+    <h2 class="page-title">Sản phẩm trong giỏ</h2>
+
+    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
+        <p>Giỏ hàng của bạn đang trống.</p>
+        <a class="btn" th:href="@{/products}">Tiếp tục mua sắm</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(cartItems)}">
+        <div class="cart-item" th:each="item : ${cartItems}">
+            <img th:if="${item.image != null and !#strings.isEmpty(item.image)}"
+                 th:src="@{'/images/' + ${item.image}}"
+                 alt="Sản phẩm">
+
+            <div class="cart-info">
+                <h3 th:text="${item.name}">Tên sản phẩm</h3>
+
+                <p class="quantity-line">
+                    Số lượng:
+                    <a class="qty-btn" th:href="@{/cart/decrease/{id}(id=${item.productId})}">-</a>
+                    <span class="quantity-number" th:text="${item.quantity}">1</span>
+                    <a class="qty-btn" th:href="@{/cart/increase/{id}(id=${item.productId})}">+</a>
+                </p>
+
+                <p>
+                    Giá:
+                    <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
+                </p>
+
+                <p>
+                    Thành tiền:
+                    <span th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
+                </p>
+
+                <a class="remove-btn" th:href="@{/cart/remove/{id}(id=${item.productId})}">
+                    Xóa sản phẩm
+                </a>
+            </div>
+        </div>
+
+        <div class="cart-summary">
+            <h3 class="cart-total">
+                Tổng cộng:
+                <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
+            </h3>
+
+            <div class="cart-actions">
+                <a class="btn" th:href="@{/products}">Tiếp tục mua sắm</a>
+                <a class="btn" th:href="@{/checkout}">Tiến hành đặt hàng</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: siteFooter"></div>
+
+</body>
+</html>

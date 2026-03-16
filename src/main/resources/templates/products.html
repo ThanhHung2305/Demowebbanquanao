@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách sản phẩm - Shop quần áo</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/header :: siteNav"></div>
+
+<main class="container">
+    <h2 class="page-title">Danh sách sản phẩm</h2>
+    <p class="page-desc">Các sản phẩm hiện có trong cửa hàng</p>
+
+    <!-- THANH TÌM KIẾM -->
+    <div class="search-box">
+        <form th:action="@{/products}" method="get" class="search-form">
+            <div class="search-input-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text"
+                       name="keyword"
+                       th:value="${keyword}"
+                       placeholder="Tìm kiếm sản phẩm...">
+            </div>
+
+            <button type="submit" class="search-btn">Tìm kiếm</button>
+
+            <a th:href="@{/products}" class="reset-btn">Xóa lọc</a>
+        </form>
+    </div>
+
+    <div class="product-grid">
+
+        <div class="product-card" th:each="p : ${products}">
+
+            <img th:if="${p.image != null and !#strings.isEmpty(p.image)}"
+                 th:src="@{'/images/' + ${p.image}}"
+                 alt="Sản phẩm">
+
+            <h3 th:text="${p.name}">Tên sản phẩm</h3>
+
+            <p class="price">
+                Giá:
+                <span th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
+            </p>
+
+            <p class="desc" th:text="${p.description}">Mô tả sản phẩm</p>
+
+            <div class="product-actions">
+                <a class="btn detail-btn"
+                   th:href="@{/product-detail/{id}(id=${p.id})}">
+                    Xem chi tiết
+                </a>
+
+                <a class="btn add-cart-btn"
+                   th:href="@{/add-to-cart/{id}(id=${p.id})}">
+                    Thêm vào giỏ hàng
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="empty-message" th:if="${#lists.isEmpty(products)}">
+        <p>Không tìm thấy sản phẩm phù hợp.</p>
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: siteFooter"></div>
+
+</body>
+</html>

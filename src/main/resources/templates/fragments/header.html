@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="siteHeader" class="site-header">
+    <div class="header-inner">
+        <h1>SHOP QUẦN ÁO</h1>
+        <p>Website bán quần áo đơn giản bằng Spring Boot</p>
+    </div>
+</header>
+
+<nav th:fragment="siteNav" class="site-nav">
+    <div class="nav-inner">
+
+        <a th:href="@{/}"
+           class="nav-link"
+           th:classappend="${currentPage == 'home'} ? ' active'">
+            <i class="fa-solid fa-house"></i>
+            Trang chủ
+        </a>
+
+        <a th:href="@{/products}"
+           class="nav-link"
+           th:classappend="${currentPage == 'products'} ? ' active'">
+            <i class="fa-solid fa-shirt"></i>
+            Danh sách sản phẩm
+        </a>
+
+        <a th:href="@{/cart}"
+           class="nav-link cart-menu"
+           th:classappend="${currentPage == 'cart'} ? ' active'">
+            <i class="fa-solid fa-cart-shopping"></i>
+            Giỏ hàng
+            <span class="cart-badge"
+                  th:if="${session.cartCount != null and session.cartCount > 0}"
+                  th:text="${session.cartCount}">
+            </span>
+        </a>
+
+        <a th:href="@{/checkout}"
+           class="nav-link"
+           th:classappend="${currentPage == 'checkout'} ? ' active'">
+            <i class="fa-solid fa-credit-card"></i>
+            Đặt hàng
+        </a>
+
+        <a th:href="@{/login}"
+           class="nav-link"
+           th:classappend="${currentPage == 'login'} ? ' active'">
+            <i class="fa-solid fa-user"></i>
+            Đăng nhập
+        </a>
+
+        <a th:href="@{/register}"
+           class="nav-link nav-highlight"
+           th:classappend="${currentPage == 'register'} ? ' active'">
+            <i class="fa-solid fa-user-plus"></i>
+            Đăng ký
+        </a>
+
+    </div>
+</nav>
+
+</body>
+</html>

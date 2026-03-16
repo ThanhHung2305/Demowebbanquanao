@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đặt hàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/checkout.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/header :: siteNav"></div>
+
+<main class="container">
+
+    <div class="checkout-header">
+        <h2>Thanh toán đơn hàng</h2>
+        <p>Vui lòng kiểm tra thông tin trước khi xác nhận đặt hàng.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+        <!-- CỘT TRÁI -->
+        <div class="checkout-left">
+            <div class="checkout-card">
+                <h3><i class="fa-solid fa-user"></i> Thông tin người nhận</h3>
+
+                <form class="checkout-form" th:action="@{/checkout}" method="post">
+
+                    <div class="form-group">
+                        <label for="customerName">Họ và tên</label>
+                        <input type="text" id="customerName" name="customerName"
+                               placeholder="Nhập họ và tên" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Số điện thoại</label>
+                            <input type="text" id="phone" name="phone"
+                                   placeholder="Nhập số điện thoại" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email"
+                                   placeholder="Nhập email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Địa chỉ giao hàng</label>
+                        <input type="text" id="address" name="address"
+                               placeholder="Nhập địa chỉ giao hàng" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="note">Ghi chú đơn hàng</label>
+                        <textarea id="note" name="note" rows="4"
+                                  placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+    <label>Phương thức thanh toán</label>
+
+    <div class="payment-options">
+        <label class="payment-item">
+            <input type="radio" name="paymentMethod" value="cod" checked>
+            <span>Thanh toán khi nhận hàng (COD)</span>
+        </label>
+
+        <label class="payment-item">
+            <input type="radio" name="paymentMethod" value="bank">
+            <span>Chuyển khoản ngân hàng</span>
+        </label>
+    </div>
+</div>
+
+                    <button type="submit" class="btn checkout-btn">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        Xác nhận đặt hàng
+                    </button>
+                </form>
+
+                <!-- POPUP THÔNG BÁO DÙNG CHUNG -->
+<div class="message-overlay"
+     th:if="${successMessage != null or message != null}">
+
+    <div class="message-modal"
+         th:classappend="${successMessage != null} ? ' success' : ' error'">
+
+        <button class="close-message"
+                type="button"
+                onclick="window.location.href='/checkout'">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="message-icon" th:if="${successMessage != null}">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <div class="message-icon" th:if="${message != null and successMessage == null}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+
+        <h3 th:if="${successMessage != null}">Đặt hàng thành công!</h3>
+        <h3 th:if="${message != null and successMessage == null}">Có lỗi xảy ra</h3>
+
+        <p th:if="${successMessage != null}" th:text="${successMessage}"></p>
+        <p th:if="${message != null and successMessage == null}" th:text="${message}"></p>
+
+        <div class="message-actions" th:if="${successMessage != null}">
+            <a th:href="@{/}" class="btn">Về trang chủ</a>
+            <a th:href="@{/products}" class="btn btn-outline">Tiếp tục mua sắm</a>
+        </div>
+
+        <div class="message-actions" th:if="${message != null and successMessage == null}">
+            <a th:href="@{/cart}" class="btn">Quay lại giỏ hàng</a>
+            <a th:href="@{/products}" class="btn btn-outline">Xem sản phẩm</a>
+        </div>
+
+    </div>
+</div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI -->
+        <div class="checkout-card summary-card">
+    <h3><i class="fa-solid fa-receipt"></i> Tóm tắt đơn hàng</h3>
+
+    <div class="summary-line">
+        <span>Tạm tính</span>
+        <strong id="subtotalText"
+                th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+            0 VNĐ
+        </strong>
+    </div>
+
+    <div class="summary-line">
+        <span>Phí COD / vận chuyển</span>
+        <strong id="shippingText">30.000 VNĐ</strong>
+    </div>
+
+    <div class="summary-line">
+        <span>Giảm giá</span>
+        <strong>0 VNĐ</strong>
+    </div>
+
+    <hr>
+
+    <div class="summary-line total-line">
+        <span>Tổng thanh toán</span>
+        <strong id="totalText">0 VNĐ</strong>
+    </div>
+
+    <div class="checkout-note">
+        <p><i class="fa-solid fa-truck-fast"></i> Miễn phí vận chuyển cho đơn từ 500.000 VNĐ</p>
+        <p><i class="fa-solid fa-rotate-left"></i> Hỗ trợ đổi trả trong 7 ngày</p>
+        <p><i class="fa-solid fa-shield-halved"></i> Cam kết sản phẩm đúng mô tả</p>
+    </div>
+</div>
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: siteFooter"></div>
+<script th:inline="javascript">
+    const subtotal = /*[[${subtotal}]]*/ 0;
+    const codFee = 30000;
+
+    const shippingText = document.getElementById("shippingText");
+    const totalText = document.getElementById("totalText");
+
+    const paymentRadios = document.querySelectorAll('input[name="paymentMethod"]');
+
+    function formatVND(number) {
+        return new Intl.NumberFormat('vi-VN').format(number) + " VNĐ";
+    }
+
+    function updateSummary() {
+        const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+        let shipping = 0;
+
+        if (selectedPayment === "cod") {
+            shipping = codFee;
+        }
+
+        const total = subtotal + shipping;
+
+        shippingText.textContent = formatVND(shipping);
+        totalText.textContent = formatVND(total);
+    }
+
+    paymentRadios.forEach(radio => {
+        radio.addEventListener("change", updateSummary);
+    });
+
+    updateSummary();
+</script>
+</body>
+</html>
