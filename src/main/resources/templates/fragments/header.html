@@ -3,9 +3,17 @@
 <body>
 
 <header th:fragment="siteHeader" class="site-header">
+    <div class="header-overlay"></div>
+
     <div class="header-inner">
-        <h1>SHOP QUẦN ÁO</h1>
-        <p>Website bán quần áo đơn giản bằng Spring Boot</p>
+        <span class="header-badge">Bộ sưu tập mới</span>
+        <h1>TNT FASHION</h1>
+        <p>Thời trang hiện đại, tinh tế và phù hợp với phong cách của bạn</p>
+
+        <div class="header-actions">
+            <a th:href="@{/products}" class="header-btn primary">Mua ngay</a>
+            <a th:href="@{/products}" class="header-btn secondary">Xem sản phẩm</a>
+        </div>
     </div>
 </header>
 
@@ -44,19 +52,47 @@
             Đặt hàng
         </a>
 
-        <a th:href="@{/login}"
-           class="nav-link"
-           th:classappend="${currentPage == 'login'} ? ' active'">
-            <i class="fa-solid fa-user"></i>
-            Đăng nhập
-        </a>
+        <!-- CHƯA ĐĂNG NHẬP -->
+        <div th:if="${session.loggedInUser == null}" class="auth-menu">
+            <a th:href="@{/login}"
+               class="nav-link"
+               th:classappend="${currentPage == 'login'} ? ' active'">
+                <i class="fa-solid fa-user"></i>
+                Đăng nhập
+            </a>
 
-        <a th:href="@{/register}"
-           class="nav-link nav-highlight"
-           th:classappend="${currentPage == 'register'} ? ' active'">
-            <i class="fa-solid fa-user-plus"></i>
-            Đăng ký
-        </a>
+            <a th:href="@{/register}"
+               class="nav-link nav-highlight"
+               th:classappend="${currentPage == 'register'} ? ' active'">
+                <i class="fa-solid fa-user-plus"></i>
+                Đăng ký
+            </a>
+        </div>
+
+        <!-- ĐÃ ĐĂNG NHẬP -->
+<div th:if="${session.loggedInUser != null}" class="auth-menu logged-user-box">
+    <details class="user-dropdown">
+        <summary class="user-greeting dropdown-toggle">
+            <i class="fa-solid fa-circle-user"></i>
+            Xin chào,
+            <strong th:text="${session.loggedInUser.fullName}">Người dùng</strong>
+        </summary>
+
+        <div class="dropdown-menu">
+            <a th:href="@{/profile}" class="dropdown-item">
+                <i class="fa-solid fa-gear"></i>
+                Cài đặt
+            </a>
+
+            <a th:href="@{/logout}" class="dropdown-item logout-item">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Đăng xuất
+            </a>
+        </div>
+    </details>
+</div>
+            </div>
+        </div>
 
     </div>
 </nav>

@@ -1,10 +1,58 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
+<footer th:fragment="siteFooter" class="site-footer">
+    <div class="footer-container">
 
-<footer th:fragment="siteFooter">
-    <p>© 2026 Shop quần áo</p>
+        <div class="footer-grid">
+
+            <!-- CỘT 1 -->
+            <div class="footer-col">
+                <h3>TNT FASHION</h3>
+                <p>
+                    Website bán quần áo thời trang hiện đại,
+                    chất lượng cao dành cho mọi phong cách.
+                </p>
+            </div>
+
+            <!-- CỘT 2 -->
+            <div class="footer-col">
+                <h4>Liên kết nhanh</h4>
+                <ul>
+                    <li><a th:href="@{/}">Trang chủ</a></li>
+                    <li><a th:href="@{/products}">Sản phẩm</a></li>
+                    <li><a th:href="@{/cart}">Giỏ hàng</a></li>
+                    <li><a th:href="@{/checkout}">Đặt hàng</a></li>
+                </ul>
+            </div>
+
+            <!-- CỘT 3 -->
+            <div class="footer-col">
+                <h4>Hỗ trợ</h4>
+                <ul>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Điều khoản sử dụng</a></li>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <!-- CỘT 4 -->
+            <div class="footer-col">
+                <h4>Liên hệ</h4>
+                <p>Email: tntfashion@gmail.com</p>
+                <p>Hotline: 0915 615 870</p>
+
+                <div class="footer-social">
+                    <i class="fa-brands fa-facebook"></i>
+                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-tiktok"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COPYRIGHT -->
+        <div class="footer-bottom">
+            © 2026 TNT FASHION | Designed by TNT FASHION 😎
+        </div>
+
+    </div>
 </footer>
-
-</body>
-</html>

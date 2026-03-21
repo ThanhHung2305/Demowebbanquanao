@@ -65,15 +65,52 @@
     <label>Phương thức thanh toán</label>
 
     <div class="payment-options">
-        <label class="payment-item">
-            <input type="radio" name="paymentMethod" value="cod" checked>
+        <label class="payment-method">
+            <input type="radio"
+                   name="paymentMethod"
+                   value="cod"
+                   checked
+                   onchange="toggleBankQR()">
             <span>Thanh toán khi nhận hàng (COD)</span>
         </label>
 
-        <label class="payment-item">
-            <input type="radio" name="paymentMethod" value="bank">
+        <label class="payment-method">
+            <input type="radio"
+                   name="paymentMethod"
+                   value="bank"
+                   onchange="toggleBankQR()">
             <span>Chuyển khoản ngân hàng</span>
         </label>
+    </div>
+</div>
+
+<!-- KHỐI QR CHUYỂN KHOẢN -->
+<div id="bankTransferBox" class="bank-transfer-box" style="display: none;">
+    <h3><i class="fa-solid fa-qrcode"></i> Thông tin chuyển khoản</h3>
+
+    <div class="bank-transfer-content">
+        <div class="qr-box">
+            <img src="/images/maqr.jpg" alt="Mã QR chuyển khoản">
+        </div>
+
+        <div class="bank-info">
+            <p><strong>Ngân hàng:</strong> Vietinbank</p>
+            <p><strong>Số tài khoản:</strong> 100871268247</p>
+            <p><strong>Chủ tài khoản:</strong> HO THANH HUNG</p>
+            <p>
+                <strong>Số tiền:</strong>
+                <span id="bankTransferAmount"
+                      th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                    0 VNĐ
+                </span>
+            </p>
+            <p><strong>Nội dung:</strong> THANHTOAN TNTFASHION</p>
+
+            <div class="bank-note">
+                Sau khi chuyển khoản thành công, vui lòng bấm
+                <strong>Xác nhận đặt hàng</strong>.
+            </div>
+        </div>
     </div>
 </div>
 
@@ -200,6 +237,22 @@
     });
 
     updateSummary();
+</script>
+<script>
+    function toggleBankQR() {
+        const bankMethod = document.querySelector('input[name="paymentMethod"][value="bank"]');
+        const bankTransferBox = document.getElementById("bankTransferBox");
+
+        if (bankMethod && bankMethod.checked) {
+            bankTransferBox.style.display = "block";
+        } else {
+            bankTransferBox.style.display = "none";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        toggleBankQR();
+    });
 </script>
 </body>
 </html>

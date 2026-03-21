@@ -1,0 +1,263 @@
+.profile-page {
+    padding-top: 28px;
+    padding-bottom: 40px;
+}
+
+.profile-header {
+    margin-bottom: 24px;
+}
+
+.profile-header h2 {
+    font-size: 42px;
+    color: #111827;
+    margin-bottom: 8px;
+}
+
+.profile-header p {
+    color: #6b7280;
+    font-size: 16px;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.profile-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.profile-user-card {
+    text-align: center;
+}
+
+.avatar-box {
+    font-size: 80px;
+    color: #2563eb;
+    margin-bottom: 14px;
+}
+
+.profile-user-card h3 {
+    font-size: 24px;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.user-email {
+    color: #6b7280;
+    margin-bottom: 14px;
+}
+
+.user-status span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.quick-menu h4 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: #111827;
+}
+
+.quick-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #374151;
+    padding: 12px 14px;
+    border-radius: 12px;
+    transition: 0.25s;
+    font-weight: 600;
+}
+
+.quick-link:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.quick-link i {
+    color: #2563eb;
+}
+
+.logout-link {
+    color: #dc2626;
+}
+
+.logout-link i {
+    color: #dc2626;
+}
+
+.logout-link:hover {
+    background: #fef2f2;
+}
+
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.card-title {
+    margin-bottom: 18px;
+}
+
+.card-title h3 {
+    font-size: 24px;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.card-title h3 i {
+    color: #2563eb;
+    margin-right: 8px;
+}
+
+.card-title p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.form-group input,
+.form-group textarea {
+    padding: 13px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    font-size: 15px;
+    background: #fafafa;
+    transition: 0.25s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+.security-note {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+}
+
+.security-note i {
+    color: #2563eb;
+    margin-right: 8px;
+}
+
+.form-actions {
+    margin-top: 6px;
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    border: none;
+}
+
+.primary-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.summary-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.summary-label {
+    display: block;
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.summary-box strong {
+    font-size: 20px;
+    color: #111827;
+}
+
+@media (max-width: 992px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .profile-header h2 {
+        font-size: 34px;
+    }
+
+    .form-row,
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.profile-message {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.success-message {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.error-message {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}

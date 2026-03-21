@@ -2,70 +2,186 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Giỏ hàng</title>
+    <title>Giỏ hàng - Shop quần áo</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cart.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 
 <div th:replace="fragments/header :: siteHeader"></div>
 <div th:replace="fragments/header :: siteNav"></div>
 
-<main class="container">
-    <h2 class="page-title">Sản phẩm trong giỏ</h2>
-
-    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
-        <p>Giỏ hàng của bạn đang trống.</p>
-        <a class="btn" th:href="@{/products}">Tiếp tục mua sắm</a>
+<main class="container cart-page">
+    <div class="cart-header">
+        <h2>Giỏ hàng của bạn</h2>
+        <p>Kiểm tra sản phẩm đã chọn trước khi tiến hành đặt hàng.</p>
     </div>
 
-    <div th:if="${!#lists.isEmpty(cartItems)}">
-        <div class="cart-item" th:each="item : ${cartItems}">
-            <img th:if="${item.image != null and !#strings.isEmpty(item.image)}"
-                 th:src="@{'/images/' + ${item.image}}"
-                 alt="Sản phẩm">
-
-            <div class="cart-info">
-                <h3 th:text="${item.name}">Tên sản phẩm</h3>
-
-                <p class="quantity-line">
-                    Số lượng:
-                    <a class="qty-btn" th:href="@{/cart/decrease/{id}(id=${item.productId})}">-</a>
-                    <span class="quantity-number" th:text="${item.quantity}">1</span>
-                    <a class="qty-btn" th:href="@{/cart/increase/{id}(id=${item.productId})}">+</a>
-                </p>
-
-                <p>
-                    Giá:
-                    <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
-                </p>
-
-                <p>
-                    Thành tiền:
-                    <span th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
-                </p>
-
-                <a class="remove-btn" th:href="@{/cart/remove/{id}(id=${item.productId})}">
-                    Xóa sản phẩm
-                </a>
-            </div>
+    <!-- GIỎ HÀNG TRỐNG -->
+    <div class="empty-cart-box" th:if="${#lists.isEmpty(cartItems)}">
+        <div class="empty-cart-icon">
+            <i class="fa-solid fa-cart-shopping"></i>
         </div>
+        <h3>Giỏ hàng đang trống</h3>
+        <p>Bạn chưa thêm sản phẩm nào vào giỏ hàng. Hãy tiếp tục mua sắm nhé.</p>
+        <a class="btn primary-btn" th:href="@{/products}">
+            <i class="fa-solid fa-bag-shopping"></i>
+            Tiếp tục mua sắm
+        </a>
+    </div>
 
-        <div class="cart-summary">
-            <h3 class="cart-total">
-                Tổng cộng:
-                <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
-            </h3>
+    <!-- CÓ SẢN PHẨM -->
+    <div class="cart-layout" th:if="${!#lists.isEmpty(cartItems)}">
 
-            <div class="cart-actions">
-                <a class="btn" th:href="@{/products}">Tiếp tục mua sắm</a>
-                <a class="btn" th:href="@{/checkout}">Tiến hành đặt hàng</a>
+        <section class="cart-items-section">
+            <div class="cart-list">
+                <div class="cart-item-card" th:each="item : ${cartItems}">
+                    <div class="cart-item-image">
+                        <img th:if="${item.image != null and !#strings.isEmpty(item.image)}"
+                             th:src="@{'/images/' + ${item.image}}"
+                             alt="Sản phẩm">
+                    </div>
+
+                    <div class="cart-item-info">
+                        <div class="cart-item-top">
+                            <div>
+                                <h3 th:text="${item.name}">Tên sản phẩm</h3>
+                                <p class="cart-item-desc">Sản phẩm thời trang chất lượng, dễ phối đồ và phù hợp nhiều phong cách.</p>
+                            </div>
+
+                            <a href="javascript:void(0)"
+   class="remove-link"
+   th:attr="data-url=@{/cart/remove/{id}(id=${item.productId})}"
+   onclick="openDeletePopup(this)">
+    <i class="fa-solid fa-trash"></i>
+    Xóa
+</a>
+                        </div>
+
+                        <div class="cart-item-meta">
+                            <div class="price-box">
+                                <span class="label">Đơn giá</span>
+                                <strong th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</strong>
+                            </div>
+
+                            <div class="quantity-box">
+                                <span class="label">Số lượng</span>
+                                <div class="quantity-controls">
+                                    <a th:href="@{/cart/decrease/{id}(id=${item.productId})}" class="qty-btn">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </a>
+
+                                    <span class="qty-number" th:text="${item.quantity}">1</span>
+
+                                    <a th:href="@{/cart/increase/{id}(id=${item.productId})}" class="qty-btn">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="total-box">
+                                <span class="label">Thành tiền</span>
+                                <strong class="item-total"
+                                        th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                                    0 VNĐ
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <aside class="cart-summary-section">
+            <div class="summary-card">
+                <h3><i class="fa-solid fa-receipt"></i> Tóm tắt đơn hàng</h3>
+
+                <div class="summary-row">
+                    <span>Tạm tính</span>
+                    <strong th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Phí vận chuyển</span>
+                    <strong>Tuỳ phương thức</strong>
+                </div>
+
+                <div class="summary-row total-row">
+                    <span>Tổng cộng</span>
+                    <strong th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">0 VNĐ</strong>
+                </div>
+
+                <div class="summary-note">
+                    <p><i class="fa-solid fa-truck-fast"></i> Miễn phí vận chuyển cho đơn đủ điều kiện.</p>
+                    <p><i class="fa-solid fa-shield-heart"></i> Hỗ trợ đổi trả theo chính sách cửa hàng.</p>
+                </div>
+
+                <div class="summary-actions">
+                    <a class="btn secondary-btn" th:href="@{/products}">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Mua thêm
+                    </a>
+
+                    <a class="btn primary-btn" th:href="@{/checkout}">
+                        <i class="fa-solid fa-credit-card"></i>
+                        Tiến hành đặt hàng
+                    </a>
+                </div>
+            </div>
+        </aside>
+
     </div>
 </main>
 
 <div th:replace="fragments/footer :: siteFooter"></div>
+<div id="deletePopup" class="delete-popup-overlay">
+    <div class="delete-popup-box">
+        <div class="delete-popup-icon">
+            <i class="fa-solid fa-trash-can"></i>
+        </div>
 
+        <h3>Xóa sản phẩm khỏi giỏ hàng?</h3>
+        <p>Sản phẩm sẽ bị xóa khỏi giỏ hàng của bạn. Bạn có chắc muốn tiếp tục không?</p>
+
+        <div class="delete-popup-actions">
+            <button type="button" class="btn cancel-btn" onclick="closeDeletePopup()">
+                Hủy
+            </button>
+
+            <a id="confirmDeleteBtn" href="#" class="btn confirm-delete-btn">
+                Xóa sản phẩm
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDeletePopup(element) {
+        const deleteUrl = element.getAttribute("data-url");
+        document.getElementById("confirmDeleteBtn").setAttribute("href", deleteUrl);
+        document.getElementById("deletePopup").classList.add("show");
+    }
+
+    function closeDeletePopup() {
+        document.getElementById("deletePopup").classList.remove("show");
+    }
+
+    document.addEventListener("click", function (event) {
+        const popup = document.getElementById("deletePopup");
+        const box = document.querySelector(".delete-popup-box");
+
+        if (popup.classList.contains("show") && event.target === popup) {
+            closeDeletePopup();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeDeletePopup();
+        }
+    });
+</script>
 </body>
 </html>

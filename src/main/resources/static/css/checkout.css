@@ -286,3 +286,93 @@
         transform: scale(1);
     }
 }
+.payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #f8fbff;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.payment-method:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.bank-transfer-box {
+    margin-top: 18px;
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid #dbeafe;
+    background: #f8fbff;
+}
+
+.bank-transfer-box h3 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    color: #1d4ed8;
+}
+
+.bank-transfer-box h3 i {
+    margin-right: 8px;
+}
+
+.bank-transfer-content {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.qr-box {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+}
+
+.qr-box img {
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    object-fit: contain;
+}
+
+.bank-info p {
+    margin-bottom: 10px;
+    color: #374151;
+    font-size: 15px;
+}
+
+.bank-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .bank-transfer-content {
+        grid-template-columns: 1fr;
+    }
+
+    .qr-box {
+        max-width: 220px;
+        margin: 0 auto;
+    }
+}

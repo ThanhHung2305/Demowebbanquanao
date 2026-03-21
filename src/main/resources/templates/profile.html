@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tài khoản của tôi - Shop quần áo</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/header :: siteNav"></div>
+
+<main class="container profile-page">
+
+    <div class="profile-header">
+        <h2>Tài khoản của tôi</h2>
+        <p>Quản lý thông tin cá nhân, bảo mật tài khoản và các thiết lập cơ bản.</p>
+    </div>
+<div class="profile-message success-message"
+     th:if="${successMessage != null}"
+     th:text="${successMessage}">
+</div>
+
+<div class="profile-message error-message"
+     th:if="${message != null}"
+     th:text="${message}">
+</div>
+    <div class="profile-layout">
+
+        <!-- CỘT TRÁI -->
+        <aside class="profile-sidebar">
+            <div class="profile-card profile-user-card">
+                <div class="avatar-box">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+
+                <h3 th:text="${session.loggedInUser.fullName}">Hồ Thanh Hùng</h3>
+                <p class="user-email" th:text="${session.loggedInUser.email}">example@gmail.com</p>
+
+                <div class="user-status">
+                    <span><i class="fa-solid fa-circle-check"></i> Tài khoản đang hoạt động</span>
+                </div>
+            </div>
+
+            <div class="profile-card quick-menu">
+                <h4>Quản lý tài khoản</h4>
+
+                <a href="#info-section" class="quick-link">
+                    <i class="fa-solid fa-user-gear"></i>
+                    Thông tin cá nhân
+                </a>
+
+                <a href="#password-section" class="quick-link">
+                    <i class="fa-solid fa-lock"></i>
+                    Đổi mật khẩu
+                </a>
+
+                <a th:href="@{/logout}" class="quick-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Đăng xuất
+                </a>
+            </div>
+        </aside>
+
+        <!-- CỘT PHẢI -->
+        <section class="profile-content">
+
+            <div class="profile-card" id="info-section">
+                <div class="card-title">
+                    <h3><i class="fa-solid fa-user-pen"></i> Thông tin cá nhân</h3>
+                    <p>Cập nhật thông tin cơ bản của tài khoản.</p>
+                </div>
+
+                <form class="profile-form" th:action="@{/profile/update}" method="post">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="fullName">Họ và tên</label>
+            <input type="text"
+                   id="fullName"
+                   name="fullName"
+                   th:value="${session.loggedInUser.fullName}"
+                   placeholder="Nhập họ và tên"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   th:value="${session.loggedInUser.email}"
+                   placeholder="Nhập email"
+                   required>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn primary-btn">
+            <i class="fa-solid fa-floppy-disk"></i>
+            Lưu thay đổi
+        </button>
+    </div>
+</form>
+            </div>
+
+            <div class="profile-card" id="password-section">
+    <div class="card-title">
+        <h3><i class="fa-solid fa-shield-halved"></i> Bảo mật tài khoản</h3>
+        <p>Thay đổi mật khẩu để bảo vệ tài khoản tốt hơn.</p>
+    </div>
+
+    <form class="profile-form" th:action="@{/profile/change-password}" method="post">
+        <div class="form-group">
+            <label for="currentPassword">Mật khẩu hiện tại</label>
+            <input type="password"
+                   id="currentPassword"
+                   name="currentPassword"
+                   placeholder="Nhập mật khẩu hiện tại"
+                   required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="newPassword">Mật khẩu mới</label>
+                <input type="password"
+                       id="newPassword"
+                       name="newPassword"
+                       placeholder="Nhập mật khẩu mới"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Xác nhận mật khẩu mới</label>
+                <input type="password"
+                       id="confirmPassword"
+                       name="confirmPassword"
+                       placeholder="Nhập lại mật khẩu mới"
+                       required>
+            </div>
+        </div>
+
+        <div class="security-note">
+            <i class="fa-solid fa-circle-info"></i>
+            Mật khẩu nên có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường và số.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn primary-btn">
+                <i class="fa-solid fa-key"></i>
+                Cập nhật mật khẩu
+            </button>
+        </div>
+    </form>
+</div>
+
+            <div class="profile-card account-summary">
+                <div class="card-title">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Tổng quan tài khoản</h3>
+                    <p>Một số thông tin nhanh về trạng thái tài khoản của bạn.</p>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <span class="summary-label">Trạng thái</span>
+                        <strong>Đang hoạt động</strong>
+                    </div>
+
+                    <div class="summary-box">
+                        <span class="summary-label">Đơn hàng</span>
+                        <strong>0 đơn</strong>
+                    </div>
+
+                    <div class="summary-box">
+                        <span class="summary-label">Bảo mật</span>
+                        <strong>Tốt</strong>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: siteFooter"></div>
+
+</body>
+</html>

@@ -1,7 +1,10 @@
 package com.example.demowebbanquanao.controller;
 
 import com.example.demowebbanquanao.dto.CartItem;
+import com.example.demowebbanquanao.entity.CartItemEntity;
 import com.example.demowebbanquanao.entity.Product;
+import com.example.demowebbanquanao.entity.User;
+import com.example.demowebbanquanao.repository.CartItemRepository;
 import com.example.demowebbanquanao.repository.ProductRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -17,122 +20,169 @@ import java.util.Optional;
 public class CartController {
 
     private final ProductRepository productRepository;
+    private final CartItemRepository cartItemRepository;
 
-    public CartController(ProductRepository productRepository) {
+    public CartController(ProductRepository productRepository,
+                          CartItemRepository cartItemRepository) {
         this.productRepository = productRepository;
+        this.cartItemRepository = cartItemRepository;
     }
 
     @GetMapping("/add-to-cart/{id}")
     public String addToCart(@PathVariable Long id, HttpSession session) {
-        Optional<Product> productOptional = productRepository.findById(id);
+        Object loggedInUserObj = session.getAttribute("loggedInUser");
 
+        if (loggedInUserObj == null) {
+            return "redirect:/login";
+        }
+
+        User loggedInUser = (User) loggedInUserObj;
+        Long userId = loggedInUser.getId();
+
+        Optional<Product> productOptional = productRepository.findById(id);
         if (productOptional.isEmpty()) {
             return "redirect:/products";
         }
 
-        Product product = productOptional.get();
+        Optional<CartItemEntity> existingCartItem =
+                cartItemRepository.findByUserIdAndProductId(userId, id);
 
-        List<CartItem> cart = getCart(session);
-
-        boolean found = false;
-
-        for (CartItem item : cart) {
-            if (item.getProductId().equals(id)) {
-                item.setQuantity(item.getQuantity() + 1);
-                found = true;
-                break;
-            }
+        if (existingCartItem.isPresent()) {
+            CartItemEntity cartItemEntity = existingCartItem.get();
+            cartItemEntity.setQuantity(cartItemEntity.getQuantity() + 1);
+            cartItemRepository.save(cartItemEntity);
+        } else {
+            CartItemEntity newCartItem = new CartItemEntity(userId, id, 1);
+            cartItemRepository.save(newCartItem);
         }
 
-        if (!found) {
-            CartItem cartItem = new CartItem(
-                    product.getId(),
-                    product.getName(),
-                    product.getPrice(),
-                    product.getImage(),
-                    1
-            );
-            cart.add(cartItem);
-        }
-
-        updateCartSession(session, cart);
-
+        updateCartCount(session, userId);
         return "redirect:/cart";
     }
 
     @GetMapping("/cart")
-public String cart(Model model, HttpSession session) {
-    List<CartItem> cart = getCart(session);
+    public String cart(Model model, HttpSession session) {
+        Object loggedInUserObj = session.getAttribute("loggedInUser");
 
-    double total = 0;
-    for (CartItem item : cart) {
-        total += item.getTotalPrice();
-    }
+        if (loggedInUserObj == null) {
+            model.addAttribute("cartItems", new ArrayList<CartItem>());
+            model.addAttribute("totalPrice", 0);
+            model.addAttribute("currentPage", "cart");
+            return "cart";
+        }
 
-    model.addAttribute("cartItems", cart);
-    model.addAttribute("totalPrice", total);
-    model.addAttribute("currentPage", "cart");
+        User loggedInUser = (User) loggedInUserObj;
+        Long userId = loggedInUser.getId();
 
-    return "cart";
-}
+        List<CartItemEntity> cartItemEntities = cartItemRepository.findByUserId(userId);
+        List<CartItem> cartItems = new ArrayList<>();
 
-    @GetMapping("/cart/increase/{id}")
-    public String increaseQuantity(@PathVariable Long id, HttpSession session) {
-        List<CartItem> cart = getCart(session);
+        double total = 0;
 
-        for (CartItem item : cart) {
-            if (item.getProductId().equals(id)) {
-                item.setQuantity(item.getQuantity() + 1);
-                break;
+        for (CartItemEntity entity : cartItemEntities) {
+            Optional<Product> productOptional = productRepository.findById(entity.getProductId());
+
+            if (productOptional.isPresent()) {
+                Product product = productOptional.get();
+
+                CartItem item = new CartItem(
+                        product.getId(),
+                        product.getName(),
+                        product.getPrice(),
+                        product.getImage(),
+                        entity.getQuantity()
+                );
+
+                cartItems.add(item);
+                total += item.getTotalPrice();
             }
         }
 
-        updateCartSession(session, cart);
+        updateCartCount(session, userId);
 
+        model.addAttribute("cartItems", cartItems);
+        model.addAttribute("totalPrice", total);
+        model.addAttribute("currentPage", "cart");
+
+        return "cart";
+    }
+
+    @GetMapping("/cart/increase/{id}")
+    public String increaseQuantity(@PathVariable Long id, HttpSession session) {
+        Object loggedInUserObj = session.getAttribute("loggedInUser");
+
+        if (loggedInUserObj == null) {
+            return "redirect:/login";
+        }
+
+        User loggedInUser = (User) loggedInUserObj;
+        Long userId = loggedInUser.getId();
+
+        Optional<CartItemEntity> cartItemOptional =
+                cartItemRepository.findByUserIdAndProductId(userId, id);
+
+        if (cartItemOptional.isPresent()) {
+            CartItemEntity cartItem = cartItemOptional.get();
+            cartItem.setQuantity(cartItem.getQuantity() + 1);
+            cartItemRepository.save(cartItem);
+        }
+
+        updateCartCount(session, userId);
         return "redirect:/cart";
     }
 
     @GetMapping("/cart/decrease/{id}")
     public String decreaseQuantity(@PathVariable Long id, HttpSession session) {
-        List<CartItem> cart = getCart(session);
+        Object loggedInUserObj = session.getAttribute("loggedInUser");
 
-        cart.removeIf(item -> {
-            if (item.getProductId().equals(id)) {
-                item.setQuantity(item.getQuantity() - 1);
-                return item.getQuantity() <= 0;
+        if (loggedInUserObj == null) {
+            return "redirect:/login";
+        }
+
+        User loggedInUser = (User) loggedInUserObj;
+        Long userId = loggedInUser.getId();
+
+        Optional<CartItemEntity> cartItemOptional =
+                cartItemRepository.findByUserIdAndProductId(userId, id);
+
+        if (cartItemOptional.isPresent()) {
+            CartItemEntity cartItem = cartItemOptional.get();
+            int newQuantity = cartItem.getQuantity() - 1;
+
+            if (newQuantity <= 0) {
+                cartItemRepository.delete(cartItem);
+            } else {
+                cartItem.setQuantity(newQuantity);
+                cartItemRepository.save(cartItem);
             }
-            return false;
-        });
+        }
 
-        updateCartSession(session, cart);
-
+        updateCartCount(session, userId);
         return "redirect:/cart";
     }
 
     @GetMapping("/cart/remove/{id}")
     public String removeFromCart(@PathVariable Long id, HttpSession session) {
-        List<CartItem> cart = getCart(session);
+        Object loggedInUserObj = session.getAttribute("loggedInUser");
 
-        cart.removeIf(item -> item.getProductId().equals(id));
+        if (loggedInUserObj == null) {
+            return "redirect:/login";
+        }
 
-        updateCartSession(session, cart);
+        User loggedInUser = (User) loggedInUserObj;
+        Long userId = loggedInUser.getId();
 
+        cartItemRepository.deleteByUserIdAndProductId(userId, id);
+
+        updateCartCount(session, userId);
         return "redirect:/cart";
     }
 
-    private List<CartItem> getCart(HttpSession session) {
-        List<CartItem> cart = (List<CartItem>) session.getAttribute("cart");
-        if (cart == null) {
-            cart = new ArrayList<>();
-        }
-        return cart;
-    }
-
-    private void updateCartSession(HttpSession session, List<CartItem> cart) {
-        session.setAttribute("cart", cart);
+    private void updateCartCount(HttpSession session, Long userId) {
+        List<CartItemEntity> cartItemEntities = cartItemRepository.findByUserId(userId);
 
         int cartCount = 0;
-        for (CartItem item : cart) {
+        for (CartItemEntity item : cartItemEntities) {
             cartCount += item.getQuantity();
         }
 
