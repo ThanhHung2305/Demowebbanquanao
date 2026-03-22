@@ -7,6 +7,7 @@ public class CartItem {
     private Double price;
     private String image;
     private int quantity;
+    private String size;
 
     public CartItem() {
     }
@@ -17,6 +18,15 @@ public class CartItem {
         this.price = price;
         this.image = image;
         this.quantity = quantity;
+    }
+
+    public CartItem(Long productId, String name, Double price, String image, int quantity, String size) {
+        this.productId = productId;
+        this.name = name;
+        this.price = price;
+        this.image = image;
+        this.quantity = quantity;
+        this.size = size;
     }
 
     public Long getProductId() {
@@ -31,32 +41,40 @@ public class CartItem {
         return name;
     }
 
-    public Double getPrice() {
-        return price;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Double getPrice() {
+        return price;
     }
 
     public void setPrice(Double price) {
         this.price = price;
     }
 
+    public String getImage() {
+        return image;
+    }
+
     public void setImage(String image) {
         this.image = image;
     }
 
+    public int getQuantity() {
+        return quantity;
+    }
+
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+    
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
     }
 
     public Double getTotalPrice() {

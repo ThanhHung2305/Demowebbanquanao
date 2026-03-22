@@ -48,16 +48,22 @@
                         <div class="cart-item-top">
                             <div>
                                 <h3 th:text="${item.name}">Tên sản phẩm</h3>
-                                <p class="cart-item-desc">Sản phẩm thời trang chất lượng, dễ phối đồ và phù hợp nhiều phong cách.</p>
+                                <p class="cart-item-desc">
+                                    Sản phẩm thời trang chất lượng, dễ phối đồ và phù hợp nhiều phong cách.
+                                </p>
+                                <p class="cart-item-size">
+                                    <span class="label">Size:</span>
+                                    <strong th:text="${item.size}">M</strong>
+                                </p>
                             </div>
 
                             <a href="javascript:void(0)"
-   class="remove-link"
-   th:attr="data-url=@{/cart/remove/{id}(id=${item.productId})}"
-   onclick="openDeletePopup(this)">
-    <i class="fa-solid fa-trash"></i>
-    Xóa
-</a>
+                               class="remove-link"
+                               th:attr="data-url=@{/cart/remove/{id}(id=${item.productId},size=${item.size})}"
+                               onclick="openDeletePopup(this)">
+                                <i class="fa-solid fa-trash"></i>
+                                Xóa
+                            </a>
                         </div>
 
                         <div class="cart-item-meta">
@@ -69,13 +75,13 @@
                             <div class="quantity-box">
                                 <span class="label">Số lượng</span>
                                 <div class="quantity-controls">
-                                    <a th:href="@{/cart/decrease/{id}(id=${item.productId})}" class="qty-btn">
+                                    <a th:href="@{/cart/decrease/{id}(id=${item.productId},size=${item.size})}" class="qty-btn">
                                         <i class="fa-solid fa-minus"></i>
                                     </a>
 
                                     <span class="qty-number" th:text="${item.quantity}">1</span>
 
-                                    <a th:href="@{/cart/increase/{id}(id=${item.productId})}" class="qty-btn">
+                                    <a th:href="@{/cart/increase/{id}(id=${item.productId},size=${item.size})}" class="qty-btn">
                                         <i class="fa-solid fa-plus"></i>
                                     </a>
                                 </div>
@@ -136,6 +142,7 @@
 </main>
 
 <div th:replace="fragments/footer :: siteFooter"></div>
+
 <div id="deletePopup" class="delete-popup-overlay">
     <div class="delete-popup-box">
         <div class="delete-popup-icon">
@@ -170,7 +177,6 @@
 
     document.addEventListener("click", function (event) {
         const popup = document.getElementById("deletePopup");
-        const box = document.querySelector(".delete-popup-box");
 
         if (popup.classList.contains("show") && event.target === popup) {
             closeDeletePopup();

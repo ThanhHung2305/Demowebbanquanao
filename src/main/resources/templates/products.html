@@ -38,9 +38,11 @@
     </div>
 
     <div class="product-grid">
-
-        <div class="product-card" th:each="p : ${products}">
-
+    <div class="product-card" th:each="p : ${products}">
+            <span class="product-badge" th:if="${p.name == 'Áo thun nam'}">Bán chạy</span>
+    <span class="product-badge" th:if="${p.name == 'Quần jean'}">Nổi bật</span>
+    <span class="product-badge" th:if="${p.name == 'Áo khoác'}">Mới</span>
+        <a class="product-link" th:href="@{/product-detail/{id}(id=${p.id})}">
             <img th:if="${p.image != null and !#strings.isEmpty(p.image)}"
                  th:src="@{'/images/' + ${p.image}}"
                  alt="Sản phẩm">
@@ -51,22 +53,23 @@
                 Giá:
                 <span th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}">0</span> VNĐ
             </p>
+        </a>
 
-            <p class="desc" th:text="${p.description}">Mô tả sản phẩm</p>
+        <div class="product-actions">
+            <a class="btn detail-btn"
+               th:href="@{/product-detail/{id}(id=${p.id})}">
+                Xem chi tiết
+            </a>
 
-            <div class="product-actions">
-                <a class="btn detail-btn"
-                   th:href="@{/product-detail/{id}(id=${p.id})}">
-                    Xem chi tiết
-                </a>
-
-                <a class="btn add-cart-btn"
-                   th:href="@{/add-to-cart/{id}(id=${p.id})}">
-                    Thêm vào giỏ hàng
-                </a>
-            </div>
-
+            <a class="btn add-cart-btn"
+               th:href="@{/add-to-cart/{id}(id=${p.id})}">
+                Thêm vào giỏ hàng
+            </a>
         </div>
+    </div>
+</div>
+
+</div>
 
     </div>
 

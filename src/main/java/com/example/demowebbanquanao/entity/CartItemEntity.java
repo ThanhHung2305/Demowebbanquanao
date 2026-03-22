@@ -10,20 +10,25 @@ public class CartItemEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id")
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "product_id")
+    @Column(name = "product_id", nullable = false)
     private Long productId;
 
+    @Column(name = "size", length = 10, nullable = false)
+    private String size;
+
+    @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
     public CartItemEntity() {
     }
 
-    public CartItemEntity(Long userId, Long productId, Integer quantity) {
+    public CartItemEntity(Long userId, Long productId, String size, Integer quantity) {
         this.userId = userId;
         this.productId = productId;
+        this.size = size;
         this.quantity = quantity;
     }
 
@@ -37,6 +42,10 @@ public class CartItemEntity {
 
     public Long getProductId() {
         return productId;
+    }
+
+    public String getSize() {
+        return size;
     }
 
     public Integer getQuantity() {
@@ -53,6 +62,10 @@ public class CartItemEntity {
 
     public void setProductId(Long productId) {
         this.productId = productId;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
     }
 
     public void setQuantity(Integer quantity) {

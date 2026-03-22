@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,11 @@ public class CartController {
     }
 
     @GetMapping("/add-to-cart/{id}")
-    public String addToCart(@PathVariable Long id, HttpSession session) {
+    public String addToCart(@PathVariable Long id,
+                            @RequestParam(defaultValue = "M") String size,
+                            @RequestParam(defaultValue = "1") int quantity,
+                            HttpSession session) {
+
         Object loggedInUserObj = session.getAttribute("loggedInUser");
 
         if (loggedInUserObj == null) {
@@ -44,15 +49,25 @@ public class CartController {
             return "redirect:/products";
         }
 
+        if (quantity < 1) {
+            quantity = 1;
+        }
+
+        size = size.trim().toUpperCase();
+
         Optional<CartItemEntity> existingCartItem =
-                cartItemRepository.findByUserIdAndProductId(userId, id);
+                cartItemRepository.findByUserIdAndProductIdAndSize(userId, id, size);
 
         if (existingCartItem.isPresent()) {
             CartItemEntity cartItemEntity = existingCartItem.get();
-            cartItemEntity.setQuantity(cartItemEntity.getQuantity() + 1);
+            cartItemEntity.setQuantity(cartItemEntity.getQuantity() + quantity);
             cartItemRepository.save(cartItemEntity);
         } else {
-            CartItemEntity newCartItem = new CartItemEntity(userId, id, 1);
+            CartItemEntity newCartItem = new CartItemEntity();
+            newCartItem.setUserId(userId);
+            newCartItem.setProductId(id);
+            newCartItem.setSize(size);
+            newCartItem.setQuantity(quantity);
             cartItemRepository.save(newCartItem);
         }
 
@@ -93,6 +108,8 @@ public class CartController {
                         entity.getQuantity()
                 );
 
+                item.setSize(entity.getSize());
+
                 cartItems.add(item);
                 total += item.getTotalPrice();
             }
@@ -108,7 +125,10 @@ public class CartController {
     }
 
     @GetMapping("/cart/increase/{id}")
-    public String increaseQuantity(@PathVariable Long id, HttpSession session) {
+    public String increaseQuantity(@PathVariable Long id,
+                                   @RequestParam(defaultValue = "M") String size,
+                                   HttpSession session) {
+
         Object loggedInUserObj = session.getAttribute("loggedInUser");
 
         if (loggedInUserObj == null) {
@@ -119,7 +139,7 @@ public class CartController {
         Long userId = loggedInUser.getId();
 
         Optional<CartItemEntity> cartItemOptional =
-                cartItemRepository.findByUserIdAndProductId(userId, id);
+                cartItemRepository.findByUserIdAndProductIdAndSize(userId, id, size.toUpperCase());
 
         if (cartItemOptional.isPresent()) {
             CartItemEntity cartItem = cartItemOptional.get();
@@ -132,7 +152,10 @@ public class CartController {
     }
 
     @GetMapping("/cart/decrease/{id}")
-    public String decreaseQuantity(@PathVariable Long id, HttpSession session) {
+    public String decreaseQuantity(@PathVariable Long id,
+                                   @RequestParam(defaultValue = "M") String size,
+                                   HttpSession session) {
+
         Object loggedInUserObj = session.getAttribute("loggedInUser");
 
         if (loggedInUserObj == null) {
@@ -143,7 +166,7 @@ public class CartController {
         Long userId = loggedInUser.getId();
 
         Optional<CartItemEntity> cartItemOptional =
-                cartItemRepository.findByUserIdAndProductId(userId, id);
+                cartItemRepository.findByUserIdAndProductIdAndSize(userId, id, size.toUpperCase());
 
         if (cartItemOptional.isPresent()) {
             CartItemEntity cartItem = cartItemOptional.get();
@@ -162,7 +185,10 @@ public class CartController {
     }
 
     @GetMapping("/cart/remove/{id}")
-    public String removeFromCart(@PathVariable Long id, HttpSession session) {
+    public String removeFromCart(@PathVariable Long id,
+                                 @RequestParam(defaultValue = "M") String size,
+                                 HttpSession session) {
+
         Object loggedInUserObj = session.getAttribute("loggedInUser");
 
         if (loggedInUserObj == null) {
@@ -172,7 +198,7 @@ public class CartController {
         User loggedInUser = (User) loggedInUserObj;
         Long userId = loggedInUser.getId();
 
-        cartItemRepository.deleteByUserIdAndProductId(userId, id);
+        cartItemRepository.deleteByUserIdAndProductIdAndSize(userId, id, size.toUpperCase());
 
         updateCartCount(session, userId);
         return "redirect:/cart";

@@ -84,7 +84,16 @@
     font-size: 15px;
     max-width: 700px;
 }
+.cart-item-size {
+    margin-top: 8px;
+    color: #374151;
+    font-size: 14px;
+}
 
+.cart-item-size .label {
+    color: #6b7280;
+    margin-right: 6px;
+}
 .remove-link {
     color: #dc2626;
     text-decoration: none;
