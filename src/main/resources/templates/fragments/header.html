@@ -52,6 +52,12 @@
             Đặt hàng
         </a>
 
+        <a th:if="${session.loggedInUser != null and session.loggedInUser.role == 'ADMIN'}"
+   th:href="@{/admin}"
+   class="admin-nav-link">
+    Trang quản trị
+</a>
+
         <!-- CHƯA ĐĂNG NHẬP -->
         <div th:if="${session.loggedInUser == null}" class="auth-menu">
             <a th:href="@{/login}"

@@ -16,6 +16,9 @@ public class Product {
     private Double price;
     private String image;
     private String description;
+    private String category;
+    private Integer stock;
+    private String status;
 
     public Product() {
     }
@@ -67,4 +70,29 @@ public class Product {
     public void setDescription(String description) {
         this.description = description;
     }
+
+
+public String getCategory() {
+    return category;
+}
+
+public void setCategory(String category) {
+    this.category = category;
+}
+
+public Integer getStock() {
+    return stock;
+}
+
+public void setStock(Integer stock) {
+    this.stock = stock;
+}
+
+public String getStatus() {
+    return status;
+}
+
+public void setStatus(String status) {
+    this.status = status;
+}
 }

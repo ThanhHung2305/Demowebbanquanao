@@ -15,6 +15,7 @@ public class OrderItem {
     private Double price;
     private Integer quantity;
     private Double totalPrice;
+    
 
     @ManyToOne
     @JoinColumn(name = "order_id")

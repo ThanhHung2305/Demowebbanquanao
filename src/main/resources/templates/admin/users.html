@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý người dùng</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+    <div th:replace="fragments/admin-sidebar :: adminSidebar"></div>
+
+    <main class="admin-main">
+       <div th:if="${param.success != null and param.success[0] == 'admin'}" class="toast-overlay" id="toastOverlay">
+    <div class="toast-box toast-success">
+        <div class="toast-icon">✓</div>
+        <h3>Cấp quyền thành công</h3>
+        <p>Người dùng đã được cấp quyền ADMIN.</p>
+    </div>
+</div>
+
+<div th:if="${param.success != null and param.success[0] == 'user'}" class="toast-overlay" id="toastOverlay">
+    <div class="toast-box toast-success">
+        <div class="toast-icon">✓</div>
+        <h3>Cập nhật thành công</h3>
+        <p>Người dùng đã được chuyển về quyền USER.</p>
+    </div>
+</div>
+
+<div th:if="${param.error != null}" class="toast-overlay" id="toastOverlay">
+    <div class="toast-box toast-error">
+        <div class="toast-icon">!</div>
+        <h3>Thao tác thất bại</h3>
+        <p>Không thể cập nhật vai trò người dùng. Vui lòng thử lại.</p>
+    </div>
+</div>
+
+        <section class="table-card">
+            <div class="table-header">
+                <h2>Danh sách người dùng</h2>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.fullName}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${user.role == 'ADMIN' ? ' status-shipping' : ' status-pending'}"
+                              th:text="${user.role}">
+                        </span>
+                    </td>
+                    <td>
+                        <a th:href="@{'/admin/users/make-admin/' + ${user.id}}" class="action-btn edit-btn">Cấp ADMIN</a>
+                        <a th:href="@{'/admin/users/make-user/' + ${user.id}}" class="action-btn delete-btn">Đưa về USER</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+<script>
+    const toastOverlay = document.getElementById("toastOverlay");
+    if (toastOverlay) {
+        setTimeout(() => {
+            toastOverlay.classList.add("hide");
+            setTimeout(() => {
+                toastOverlay.style.display = "none";
+            }, 300);
+        }, 2200);
+    }
+</script>
+</body>
+</html>

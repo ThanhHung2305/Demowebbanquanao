@@ -12,11 +12,11 @@ import com.example.demowebbanquanao.repository.ProductRepository;
 import com.example.demowebbanquanao.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -77,15 +77,15 @@ public class HomeController {
     }
 
     @Transactional
-@PostMapping("/checkout")
-public String saveOrder(@RequestParam String customerName,
-                        @RequestParam String phone,
-                        @RequestParam String address,
-                        @RequestParam(required = false) String email,
-                        @RequestParam(required = false) String note,
-                        @RequestParam(required = false) String paymentMethod,
-                        HttpSession session,
-                        Model model) {
+    @PostMapping("/checkout")
+    public String saveOrder(@RequestParam String customerName,
+                            @RequestParam String phone,
+                            @RequestParam String address,
+                            @RequestParam(required = false) String email,
+                            @RequestParam(required = false) String note,
+                            @RequestParam(required = false) String paymentMethod,
+                            HttpSession session,
+                            Model model) {
 
         Object loggedInUserObj = session.getAttribute("loggedInUser");
         if (loggedInUserObj == null) {
@@ -114,14 +114,48 @@ public String saveOrder(@RequestParam String customerName,
             if (productOptional.isPresent()) {
                 Product product = productOptional.get();
 
-                double itemTotal = product.getPrice() * entity.getQuantity();
+                int currentStock = product.getStock() != null ? product.getStock() : 0;
+                int buyQuantity = entity.getQuantity();
+
+                if (currentStock < buyQuantity) {
+                    double currentSubtotal = 0;
+                    for (CartItemEntity cartEntity : cartItemEntities) {
+                        Optional<Product> p = productRepository.findById(cartEntity.getProductId());
+                        if (p.isPresent()) {
+                            currentSubtotal += p.get().getPrice() * cartEntity.getQuantity();
+                        }
+                    }
+
+                    model.addAttribute("message",
+                            "Sản phẩm '" + product.getName()
+                                    + "' không đủ số lượng trong kho. Chỉ còn "
+                                    + currentStock + " sản phẩm.");
+                    model.addAttribute("subtotal", currentSubtotal);
+                    model.addAttribute("currentPage", "checkout");
+                    return "checkout";
+                }
+
+                int newStock = currentStock - buyQuantity;
+                product.setStock(newStock);
+
+                if (newStock == 0) {
+                    product.setStatus("Hết hàng");
+                } else if (newStock <= 5) {
+                    product.setStatus("Sắp hết");
+                } else {
+                    product.setStatus("Còn hàng");
+                }
+
+                productRepository.save(product);
+
+                double itemTotal = product.getPrice() * buyQuantity;
                 subtotal += itemTotal;
 
                 OrderItem orderItem = new OrderItem();
                 orderItem.setProductId(product.getId());
                 orderItem.setProductName(product.getName());
                 orderItem.setPrice(product.getPrice());
-                orderItem.setQuantity(entity.getQuantity());
+                orderItem.setQuantity(buyQuantity);
                 orderItem.setTotalPrice(itemTotal);
 
                 orderItems.add(orderItem);
@@ -140,6 +174,7 @@ public String saveOrder(@RequestParam String customerName,
         order.setPaymentMethod(paymentMethod);
         order.setTotalPrice(total);
         order.setOrderDate(LocalDateTime.now());
+        order.setStatus("Chờ xác nhận");
 
         for (OrderItem orderItem : orderItems) {
             orderItem.setOrder(order);
@@ -225,6 +260,7 @@ public String saveOrder(@RequestParam String customerName,
         user.setFullName(fullName);
         user.setEmail(email);
         user.setPassword(password);
+        user.setRole("USER");
 
         userRepository.save(user);
 
@@ -341,6 +377,12 @@ public String saveOrder(@RequestParam String customerName,
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
-        return "redirect:/";
+        return "redirect:/login";
+    }
+
+    @GetMapping("/access-denied")
+    public String accessDenied(Model model) {
+        model.addAttribute("currentPage", "");
+        return "access-denied";
     }
 }

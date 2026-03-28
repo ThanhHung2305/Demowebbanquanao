@@ -79,6 +79,16 @@
 </main>
 
 <div th:replace="fragments/footer :: siteFooter"></div>
-
+<td th:text="${product.stock}"></td>
+<td>
+    <span class="product-status-badge"
+          th:classappend="${
+            product.status == 'Còn hàng' ? ' status-instock' :
+            (product.status == 'Sắp hết' ? ' status-lowstock' :
+            (product.status == 'Hết hàng' ? ' status-outstock' : ' status-featured'))
+          }"
+          th:text="${product.status}">
+    </span>
+</td>
 </body>
 </html>

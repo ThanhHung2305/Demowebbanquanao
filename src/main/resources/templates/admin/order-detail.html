@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết đơn hàng</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+    <div th:replace="fragments/admin-sidebar :: adminSidebar"></div>
+
+    <main class="admin-main">
+        <div th:if="${param.success}" class="toast-overlay" id="toastOverlay">
+    <div class="toast-box toast-success">
+        <div class="toast-icon">✓</div>
+        <h3>Cập nhật thành công</h3>
+        <p>Trạng thái đơn hàng đã được thay đổi thành công.</p>
+    </div>
+</div>
+
+<div th:if="${param.error}" class="toast-overlay" id="toastOverlay">
+    <div class="toast-box toast-error">
+        <div class="toast-icon">!</div>
+        <h3>Cập nhật thất bại</h3>
+        <p>Không thể thay đổi trạng thái đơn hàng. Vui lòng thử lại.</p>
+    </div>
+</div>
+        <div th:replace="fragments/admin-header :: adminHeader"></div>
+
+        <section class="admin-form-page">
+            <div class="form-page-header">
+                <div>
+                    <h2>Chi tiết đơn hàng #<span th:text="${order.id}">1</span></h2>
+                    <p>Xem đầy đủ thông tin người đặt và sản phẩm trong đơn hàng.</p>
+                </div>
+                <a th:href="@{/admin/orders}" class="admin-btn secondary-btn">← Quay lại danh sách đơn</a>
+            </div>
+
+            <div class="product-form-grid">
+                <div class="product-form-left">
+
+                    <div class="form-card">
+                        <div class="card-title-row">
+                            <div>
+                                <h3>Thông tin người đặt</h3>
+                                <span>Thông tin liên hệ và giao hàng</span>
+                            </div>
+                        </div>
+<div class="info-item">
+    <label>Trạng thái đơn hàng</label>
+    <p>
+        <span class="status-badge"
+              th:classappend="${
+                order.status == 'Chờ xác nhận' ? ' status-pending' :
+                (order.status == 'Đang giao' ? ' status-shipping' :
+                (order.status == 'Hoàn thành' ? ' status-completed' : ' status-cancelled'))
+              }"
+              th:text="${order.status}">
+        </span>
+    </p>
+</div>
+
+                        <div class="order-info-grid">
+                            <div class="info-item">
+                                <label>Mã đơn hàng</label>
+                                <p th:text="${order.id}">1</p>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Ngày đặt</label>
+                                <p th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></p>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Họ tên khách hàng</label>
+                                <p th:text="${order.customerName}">Nguyễn Văn A</p>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Số điện thoại</label>
+                                <p th:text="${order.phone}">0123456789</p>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Email</label>
+                                <p th:text="${order.email}">abc@gmail.com</p>
+                            </div>
+
+                            <div class="info-item">
+                                <label>Phương thức thanh toán</label>
+                                <p th:text="${order.paymentMethod == 'cod' ? 'COD' : order.paymentMethod}"></p>
+                            </div>
+
+                            <div class="info-item full-width">
+                                <label>Địa chỉ nhận hàng</label>
+                                <p th:text="${order.address}">Địa chỉ nhận hàng</p>
+                            </div>
+
+                            <div class="info-item full-width">
+                                <label>Ghi chú</label>
+                                <p th:if="${order.note != null and order.note != ''}" th:text="${order.note}">Ghi chú</p>
+                                <p th:unless="${order.note != null and order.note != ''}">Không có ghi chú</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="card-title-row">
+                            <div>
+                                <h3>Sản phẩm trong đơn</h3>
+                                <span>Danh sách sản phẩm khách đã đặt</span>
+                            </div>
+                        </div>
+
+                        <div class="order-items-table-wrapper">
+                            <table class="order-items-table">
+                                <thead>
+                                <tr>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${order.orderItems}">
+                                    <td th:text="${item.productName}">Tên sản phẩm</td>
+                                    <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">100000 đ</td>
+                                    <td th:text="${item.quantity}">1</td>
+                                    <td th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">100000 đ</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(order.orderItems)}">
+                                    <td colspan="4">Đơn hàng chưa có sản phẩm chi tiết.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-form-right">
+                    <div class="form-card action-card">
+                        <div class="card-title-row">
+                            <div>
+                                <h3>Tóm tắt đơn hàng</h3>
+                                <span>Thông tin nhanh của đơn</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-box">
+                            <div class="summary-row">
+                                <span>Mã đơn</span>
+                                <strong th:text="'#' + ${order.id}">#1</strong>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Khách hàng</span>
+                                <strong th:text="${order.customerName}">Nguyễn Văn A</strong>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Số dòng sản phẩm</span>
+                                <strong th:text="${order.orderItems.size()}">0</strong>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Thanh toán</span>
+                                <strong th:text="${order.paymentMethod == 'cod' ? 'COD' : order.paymentMethod}"></strong>
+                            </div>
+
+                            <div class="summary-row total-row">
+                                <span>Tổng tiền</span>
+                                <strong th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">100000 đ</strong>
+                            </div>
+                        </div>
+<div class="status-actions">
+    <a th:href="@{'/admin/orders/update-status/' + ${order.id} + '?status=Chờ xác nhận'}" class="admin-btn secondary-btn full-btn">Chờ xác nhận</a>
+    <a th:href="@{'/admin/orders/update-status/' + ${order.id} + '?status=Đang giao'}" class="admin-btn secondary-btn full-btn">Đang giao</a>
+    <a th:href="@{'/admin/orders/update-status/' + ${order.id} + '?status=Hoàn thành'}" class="admin-btn secondary-btn full-btn">Hoàn thành</a>
+    <a th:href="@{'/admin/orders/update-status/' + ${order.id} + '?status=Đã hủy'}" class="admin-btn secondary-btn full-btn">Đã hủy</a>
+</div>
+                        <div class="form-actions-modern">
+                            <a th:href="@{/admin/orders}" class="admin-btn secondary-btn full-btn">Quay lại đơn hàng</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script>
+    const toastOverlay = document.getElementById("toastOverlay");
+    if (toastOverlay) {
+        setTimeout(() => {
+            toastOverlay.classList.add("hide");
+            setTimeout(() => {
+                toastOverlay.style.display = "none";
+            }, 300);
+        }, 2200);
+    }
+</script>
+</body>
+</html>

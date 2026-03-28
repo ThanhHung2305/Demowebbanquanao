@@ -23,6 +23,7 @@ public class OrderEntity {
     private String email;
     private String note;
     private String paymentMethod;
+    private String status = "Chờ xác nhận";
 
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -109,5 +110,24 @@ public class OrderEntity {
 
     public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
+    }
+
+@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<OrderItem> items;
+
+public List<OrderItem> getItems() {
+    return items;
+}
+
+public void setItems(List<OrderItem> items) {
+    this.items = items;
+    }
+
+public String getStatus() {
+    return status;
+}
+
+public void setStatus(String status) {
+    this.status = status;
     }
 }

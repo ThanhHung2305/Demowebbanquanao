@@ -60,9 +60,11 @@
                 </div>
 
                 <div class="detail-actions">
-                    <button type="submit" class="btn-primary">
-                        <i class="fa-solid fa-cart-shopping"></i> Thêm vào giỏ hàng
-                    </button>
+                    <button type="submit" class="add-cart-btn">Thêm vào giỏ</button>
+                    <div th:if="${product.stock == 0}" class="out-of-stock-badge">
+        <span class="stock-dot"></span>
+        Hết hàng
+    </div>
 
                     <a th:href="@{/products}" class="btn-outline">Quay lại</a>
                 </div>
@@ -86,6 +88,17 @@
         }
     }
 </script>
+<p>
+    Tồn kho:
+    <span th:text="${product.stock}"></span>
+</p>
 
+<span class="product-status-badge"
+      th:classappend="${
+        product.status == 'Còn hàng' ? ' status-instock' :
+        (product.status == 'Sắp hết' ? ' status-lowstock' : ' status-outstock')
+      }"
+      th:text="${product.status}">
+</span>
 </body>
 </html>

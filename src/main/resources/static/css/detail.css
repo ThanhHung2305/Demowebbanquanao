@@ -193,9 +193,64 @@
 
 .detail-actions {
     display: flex;
+    align-items: center;
     gap: 14px;
-    margin-top: 2px;
+    margin-top: 20px;
     flex-wrap: wrap;
+}
+
+.add-cart-btn {
+    min-width: 180px;
+    height: 50px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-cart-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.96;
+    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.30);
+}
+
+.add-cart-btn:active {
+    transform: translateY(0);
+}
+
+.add-cart-btn:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.back-btn {
+    min-width: 150px;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    border: 2px solid #2563eb;
+    color: #2563eb;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    background: #ffffff;
+    transition: all 0.25s ease;
+}
+
+.back-btn:hover {
+    background: #eff6ff;
+    transform: translateY(-2px);
 }
 
 .btn-primary,
@@ -385,4 +440,41 @@
         width: 100%;
         min-width: 100%;
     }
+}
+
+.out-of-stock-badge {
+    min-width: 160px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 15px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 18px rgba(239, 68, 68, 0.12);
+}
+
+.stock-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #dc2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.low-stock-warning {
+    margin: 14px 0 6px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    color: #c2410c;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-block;
 }
